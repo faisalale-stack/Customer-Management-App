@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from django.contrib.auth import views as auth_views
 
 urlpatterns = [
 
@@ -16,4 +17,5 @@ urlpatterns = [
     path('update_order/<str:pk>/',views.updateOrder,name='update_order'),
     path('delete_order/<str:pk>/',views.deleteOrder,name='delete_order'),
     path('user/',views.user,name='user'),
+    path('account/',views.accountSettings,name='account'),
 ]

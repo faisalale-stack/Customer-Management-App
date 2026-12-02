@@ -133,10 +133,12 @@ def createCustomer(request):
 @allowed_users(allowed_roles=['admin'])
 def updateOrder(request,pk):
 	order = Order.objects.get(id=pk)
-	form = OrderForm(request.POST, instance=order)
-	if form.is_valid():
-		form.save()
-		return redirect('/')
+	form = OrderForm(instance=order)
+	if request.method =="POST":
+		form = OrderForm(request.POST, instance=order)
+		if form.is_valid():
+			form.save()
+			return redirect('/')
 	context={'form':form}
 	return render(request,'accounts/order_form.html',context)
 
@@ -151,6 +153,7 @@ def deleteOrder(request,pk):
 
 
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['customer'])
 def user(request):
 	orders = request.user.customer.order_set.all()
 
@@ -160,3 +163,16 @@ def user(request):
 
 	context = {'orders':orders,'total_orders':total_orders,'delivered':delivered,'pending':pending}
 	return render(request,'accounts/user.html',context)
+
+@login_required(login_url='login')
+def accountSettings(request):
+	customer = request.user.customer
+	form = CustomerForm(instance=customer)
+
+	if request.method=="POST":
+		form = CustomerForm(request.POST,request.FILES, instance=customer)
+		if form.is_valid():
+			form.save()
+
+	context = {'form':form}
+	return render(request,'accounts/account_settings.html',context)
