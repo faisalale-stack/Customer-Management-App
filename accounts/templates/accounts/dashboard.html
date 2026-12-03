@@ -22,6 +22,7 @@
 				{% for customer in customers %}
 					<tr>
 						<td><a href="{% url 'customer' customer.id %}" class="btn btn-sm btn-info">View</a></td>
+						<td>{{customer.id}}</td>
 						<td>{{customer.name}}</td>
 						<td>{{customer.orders}}</td>
 					</tr>
@@ -48,6 +49,7 @@
 				
 				{% for order in orders %}
 					<tr>
+						<td>{{order.id}}</td>
 						<td>{{order.product}}</td>
 						<td>{{order.date_created}}</td>
 						<td>{{order.status}}</td>

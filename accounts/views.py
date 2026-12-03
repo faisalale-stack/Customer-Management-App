@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render,redirect,get_object_or_404
 from .models import *
 from .forms import OrderForm,CreateUserForm,CustomerForm
 from django.contrib.auth.forms import UserCreationForm 
@@ -144,12 +144,41 @@ def updateOrder(request,pk):
 
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['admin'])
+def updateCustomer(request,pk):
+	customer = Customer.objects.get(id=pk)
+	form = CustomerForm(instance=customer)
+	if request.method =="POST":
+		form = CustomerForm(request.POST, instance=customer)
+		if form.is_valid():
+			form.save()
+			return redirect('/')
+	context={'form':form}
+	return render(request,'accounts/order_form.html',context)
+
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['admin'])
 def deleteOrder(request,pk):
 	order = Order.objects.get(id=pk)
 	if request.method=="POST":
 		order.delete()
 	context = {'item':order}
 	return render(request,'accounts/delete.html',context)
+
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['admin'])
+def deleteCustomer(request, pk):
+    customer = get_object_or_404(Customer, id=pk)
+    context = {'customer': customer}    
+    
+    if request.method == 'GET':
+        return render(request, 'accounts/customer_confirm_delete.html',context)
+    elif request.method == 'POST':
+        customer.delete()
+        messages.success(request,  'The customer has been deleted successfully.')
+        return redirect('dashboard')
+
 
 
 @login_required(login_url='login')
